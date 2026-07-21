@@ -1,0 +1,4 @@
+{"n":98,"min_modulus":4,"required_modulus":0,"status":"UNSAT","nodes":153526045,"wall_time":100.564}
+{"n":99,"min_modulus":4,"required_modulus":0,"status":"UNSAT","nodes":225567727,"wall_time":146.982}
+{"n":100,"min_modulus":4,"required_modulus":0,"status":"UNSAT","nodes":286741803,"wall_time":181.915}
+{"n":101,"min_modulus":4,"required_modulus":0,"status":"UNSAT","nodes":393451817,"wall_time":250.889}

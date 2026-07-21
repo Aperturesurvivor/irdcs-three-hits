@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this preliminary computational artifact, please cite it as below and preserve its qualification as unreplicated."
+title: "Three-hit IRDCS search: a preliminary computational lower bound"
+type: software
+authors:
+  - family-names: Wilson
+    given-names: Josiah
+url: "https://github.com/Aperturesurvivor/irdcs-three-hits"
+repository-code: "https://github.com/Aperturesurvivor/irdcs-three-hits"
+license: MIT
+version: 0.1.0
+date-released: 2026-07-21
+abstract: >-
+  Search software and exhaustive-run records reporting no three-hit
+  incongruent restricted disjoint covering system of interval length at most
+  107. OpenAI Codex designed and ran the search under a research prompt and
+  direction from Josiah Wilson. The large UNSAT runs have not received an
+  independent human replication or independently checkable proof traces.
+references:
+  - type: article
+    title: "Incongruent restricted disjoint covering systems"
+    authors:
+      - family-names: Myerson
+        given-names: Gerry
+      - family-names: Poon
+        given-names: Jacky
+      - family-names: Simpson
+        given-names: Jamie
+    journal: "Discrete Mathematics"
+    volume: 309
+    issue: 13
+    start: 4428
+    end: 4434
+    year: 2009
+    doi: "10.1016/j.disc.2009.02.002"
