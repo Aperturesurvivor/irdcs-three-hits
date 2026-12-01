@@ -20,6 +20,8 @@ python3 check_small.py ./bitset --workers 1
 
 On Windows, the corresponding Visual Studio x64 build is `cl /O2 /EHsc /std:c++20 /arch:AVX2 bitset.cpp`. The arguments are length, minimum hits, minimum jump, time budget in seconds and worker count. The program exits with 0 for `SAT`, 1 for `UNSAT` and 2 for an unfinished run or invalid input. The Python check reconstructs every positive witness and compares small instances with a separate set-based search.
 
+For lengths through 120, the running search uses the [original solver revision](https://github.com/hrishikeshio/irdcs-three-hits/blob/d90321cdedb679f2cc43ce05135862b3e69f9e9d/bitset-search/bitset.cpp). The extended implementation supports up to 256 stones and retains the original bit layout through 120. Use a positive time budget for a bounded run. A budget of zero explicitly runs the selected row until completion or cancellation.
+
 ## Prior results
 
 Myerson, Poon and Simpson posed the problem. Josiah Wilson's project reported a computational exclusion through length 107. Vadim Manannikov published a certificate-checked exclusion at 108. Our run at 108 independently reproduces that outcome. [Original question](https://mathoverflow.net/a/463030) · [Earlier search](https://github.com/Aperturesurvivor/irdcs-three-hits#current-computational-result) · [Manannikov’s certificates](https://doi.org/10.5281/zenodo.22946024)

@@ -11,8 +11,10 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <thread>
+#include <type_traits>
 #include <vector>
 #if defined(__AVX2__)
 #include <immintrin.h>
@@ -20,20 +22,17 @@
 
 using Word = std::uint64_t;
 using Clock = std::chrono::steady_clock;
-constexpr int MaxLength = 120;
-using Sites = std::array<Word, 2>;
-
-struct Pattern {
-    int first, jump;
-    Sites sites{};
-};
-
-bool contains(const Sites& sites, int p) {
-    return (sites[p / 64] >> (p % 64)) & 1;
-}
-
-template<int Words>
+template<int MaxLength, int Words>
 class Search {
+    static constexpr int Blocks = (MaxLength+63)/64;
+    using Sites = std::array<Word, Blocks>;
+    struct Pattern {
+        int first, jump;
+        Sites sites{};
+    };
+    static bool contains(const Sites& sites, int p) {
+        return (sites[p / 64] >> (p % 64)) & 1;
+    }
     using Domain = std::array<Word, Words>;
     using Board = std::array<Domain, MaxLength>;
     using Prefix = std::array<int, 2>;
@@ -47,19 +46,23 @@ class Search {
         std::uint64_t visited = 0;
         int status = 0;
         std::vector<int> path;
+        std::vector<Board> layers;
     };
-    int length, minJump;
+    int length, minJump, maxDepth;
     Clock::time_point deadline;
     std::vector<Pattern> patterns;
     std::vector<Board> compatible;
     std::array<std::array<int, MaxLength>, MaxLength> lookup{};
     Board initial{};
+    bool prepared = false;
     Worker result;
     std::atomic<bool> stopped{false};
 
     bool conflict(const Pattern& a, const Pattern& b) const {
-        if (a.jump == b.jump || (a.sites[0] & b.sites[0]) ||
-            (a.sites[1] & b.sites[1])) return true;
+        if (a.jump == b.jump) return true;
+        for (int i=0; i<Blocks; ++i) {
+            if (a.sites[i] & b.sites[i]) return true;
+        }
         // Reversing the whole interval gives a cover whose jump at its
         // left end is at most that at the right end.
         return (contains(a.sites, 0) && contains(b.sites, length-1) && a.jump > b.jump)
@@ -86,7 +89,7 @@ class Search {
                 auto empty_sites = _mm256_movemask_pd(_mm256_castsi256_pd(empty));
                 if ((remaining[p / 64] >> (p % 64)) & empty_sites) return -1;
             }
-            for (int block = 0; block < 2; ++block) {
+            for (int block = 0; block < Blocks; ++block) {
                 Word positions = remaining[block];
                 while (positions) {
                     int p = 64 * block + std::countr_zero(positions);
@@ -99,7 +102,7 @@ class Search {
             return pivot;
         }
 #endif
-        for (int block = 0; block < 2; ++block) {
+        for (int block = 0; block < Blocks; ++block) {
             Word positions = remaining[block];
             while (positions) {
                 int p = 64 * block + std::countr_zero(positions);
@@ -134,13 +137,23 @@ class Search {
                 options &= options-1;
                 int id = lookup[pivot][key];
                 const Pattern& selected = patterns[id];
-                Sites remaining{unfilled[0] & ~selected.sites[0],
-                                unfilled[1] & ~selected.sites[1]};
-                if (!(remaining[0] | remaining[1])) {
+                Sites remaining;
+                Word any = 0;
+                for (int i=0; i<Blocks; ++i) {
+                    remaining[i] = unfilled[i] & ~selected.sites[i];
+                    any |= remaining[i];
+                }
+                if (!any) {
                     worker.path.push_back(id);
                     return 1;
                 }
-                Board child;
+                // Keep small rows on the original stack path. Larger boards
+                // have a preallocated heap layer per possible choice depth.
+                std::conditional_t<(MaxLength<=120), Board, int> local;
+                Board& child = [&]() -> Board& {
+                    if constexpr (MaxLength<=120) return local;
+                    else return worker.layers[depth];
+                }();
                 if constexpr (Split) child = {}; // Job snapshots also copy the covered positions.
                 int next = filter_and_pick(parent, compatible[id], remaining, child);
                 if (next < 0) continue;
@@ -149,7 +162,7 @@ class Search {
                     (*prefix)[depth] = id;
                     status = descend<true>(child, remaining, next, worker, jobs, prefix, depth+1);
                 } else {
-                    status = descend(child, remaining, next, worker);
+                    status = descend(child, remaining, next, worker, nullptr, nullptr, depth+1);
                 }
                 if (status) {
                     if (status == 1) worker.path.push_back(id);
@@ -158,6 +171,11 @@ class Search {
             }
         }
         return 0;
+    }
+
+    void prepare_worker(Worker& worker) const {
+        worker.path.reserve(maxDepth);
+        if constexpr (MaxLength>120) worker.layers.resize(maxDepth);
     }
 
     // Partition once by the first two chosen patterns. Each job starts from
@@ -169,6 +187,7 @@ class Search {
         if (status || jobs.empty()) return status;
         workerCount = std::min(workerCount, static_cast<int>(jobs.size()));
         std::vector<Worker> workers(workerCount);
+        for (Worker& worker: workers) prepare_worker(worker);
         std::atomic<std::size_t> nextJob{0};
         std::vector<std::jthread> threads;
         for (Worker& worker : workers) {
@@ -200,7 +219,7 @@ class Search {
 
 public:
     Search(int n, int hits, int minMod, Clock::time_point end)
-        : length(n), minJump(minMod), deadline(end) {
+        : length(n), minJump(minMod), maxDepth(n/hits+1), deadline(end) {
         for (int m = minJump; m <= (n-1)/(hits-1); ++m) {
             int key = m-minJump;
             for (int a=0; a<m && a+(hits-1)*m<n; ++a) {
@@ -215,8 +234,10 @@ public:
         }
         // A position and a jump determine a unique pattern. Removing an
         // incompatible pattern therefore just clears one bit at each of its sites.
+        if (Clock::now() >= deadline) return;
         compatible.assign(patterns.size(), initial);
         for (std::size_t i=0; i<patterns.size(); ++i) {
+            if ((i & 15)==0 && Clock::now() >= deadline) return;
             for (const auto& b : patterns) {
                 if (!conflict(patterns[i], b)) continue;
                 int key = b.jump-minJump;
@@ -225,11 +246,14 @@ public:
                     compatible[i][p][key/64] &= keep;
             }
         }
+        prepared = true;
     }
 
     int run(int workerCount) {
+        if (!prepared || Clock::now() >= deadline) return -1;
+        prepare_worker(result);
         Sites unfilled{};
-        int best = 2*64+1, pivot = 0;
+        int best = Words*64+1, pivot = 0;
         for (int p=0; p<length; ++p) {
             unfilled[p/64] |= Word{1} << (p%64);
             int count=0;
@@ -255,14 +279,26 @@ public:
     }
 };
 
-template<int Words>
+template<int MaxLength, int Words>
 int solve(int n, int hits, int minJump, double seconds, int workers) {
     auto start=Clock::now();
     auto budget=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(seconds));
-    Search<Words> search(n,hits,minJump,start+budget);
-    int status=search.run(workers);
-    search.report(status,start);
+    auto end = seconds == 0 ? Clock::time_point::max() : start + budget;
+    auto search=std::make_unique<Search<MaxLength,Words>>(n,hits,minJump,end);
+    int status=search->run(workers);
+    search->report(status,start);
     return status==1 ? 0 : status==0 ? 1 : 2;
+}
+
+template<int MaxLength>
+int dispatch(int n, int hits, int minJump, double seconds, int workers) {
+    int highestBit = (n-1)/(hits-1)-minJump;
+    if (highestBit<64) return solve<MaxLength,1>(n,hits,minJump,seconds,workers);
+    if constexpr (MaxLength>128) {
+        if (highestBit>=192) return solve<MaxLength,4>(n,hits,minJump,seconds,workers);
+        if (highestBit>=128) return solve<MaxLength,3>(n,hits,minJump,seconds,workers);
+    }
+    return solve<MaxLength,2>(n,hits,minJump,seconds,workers);
 }
 
 int main(int argc, char** argv) {
@@ -271,10 +307,23 @@ int main(int argc, char** argv) {
         return 2;
     }
     int n=std::atoi(argv[1]), hits=std::atoi(argv[2]), minJump=std::atoi(argv[3]);
-    double seconds=std::atof(argv[4]);
+    char* afterSeconds = nullptr;
+    double seconds = std::strtod(argv[4], &afterSeconds);
     int workers=argc==6 ? std::atoi(argv[5]) : 1;
-    if (n<1 || n>MaxLength || hits<2 || hits>MaxLength || minJump<2 ||
-        minJump>MaxLength || !(seconds>0 && seconds<=86400) || workers<1 || workers>8) return 2;
-    if ((n-1)/(hits-1)-minJump<64) return solve<1>(n,hits,minJump,seconds,workers);
-    return solve<2>(n,hits,minJump,seconds,workers);
+    if (n<1 || n>256 || hits<2 || hits>256 || minJump<2 ||
+        minJump>256 || afterSeconds == argv[4] || *afterSeconds != '\0' ||
+        !(seconds>=0 && seconds<=86400) || workers<1 || workers>8) {
+        std::cerr << "Length must be 1..256, hits and jump 2..256, timeout 0..86400 (0 means unlimited), workers 1..8.\n";
+        return 2;
+    }
+    try {
+        if (n<=120) return dispatch<120>(n,hits,minJump,seconds,workers);
+        if (n<=128) return dispatch<128>(n,hits,minJump,seconds,workers);
+        if (n<=192) return dispatch<192>(n,hits,minJump,seconds,workers);
+        return dispatch<256>(n,hits,minJump,seconds,workers);
+    } catch (const std::exception& e) {
+        std::cerr << "Search incomplete: " << e.what() << '\n';
+        std::cout << "{\"n\":" << n << ",\"status\":\"UNKNOWN\"}\n";
+        return 2;
+    }
 }
