@@ -1,0 +1,5 @@
+{"n":108,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":1804292998,"wall_time":27.0966,"first_jump_pairs":[]}
+{"n":109,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":2701980232,"wall_time":44.0338,"first_jump_pairs":[]}
+{"n":110,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":3507742547,"wall_time":53.2808,"first_jump_pairs":[]}
+{"n":111,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":5137005130,"wall_time":78.0468,"first_jump_pairs":[]}
+{"n":112,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":6928657567,"wall_time":122.128,"first_jump_pairs":[]}
