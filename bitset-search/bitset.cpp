@@ -303,7 +303,7 @@ int dispatch(int n, int hits, int minJump, double seconds, int workers) {
 
 int main(int argc, char** argv) {
     if (argc!=5 && argc!=6) {
-        std::cerr << "Usage: bitset length min-hits min-jump seconds [workers from 1 to 8]\n";
+        std::cerr << "Usage: bitset length min-hits min-jump seconds [workers from 1 to 14]\n";
         return 2;
     }
     int n=std::atoi(argv[1]), hits=std::atoi(argv[2]), minJump=std::atoi(argv[3]);
@@ -312,8 +312,8 @@ int main(int argc, char** argv) {
     int workers=argc==6 ? std::atoi(argv[5]) : 1;
     if (n<1 || n>256 || hits<2 || hits>256 || minJump<2 ||
         minJump>256 || afterSeconds == argv[4] || *afterSeconds != '\0' ||
-        !(seconds>=0 && seconds<=86400) || workers<1 || workers>8) {
-        std::cerr << "Length must be 1..256, hits and jump 2..256, timeout 0..86400 (0 means unlimited), workers 1..8.\n";
+        !(seconds>=0 && seconds<=86400) || workers<1 || workers>14) {
+        std::cerr << "Length must be 1..256, hits and jump 2..256, timeout 0..86400 (0 means unlimited), workers 1..14.\n";
         return 2;
     }
     try {

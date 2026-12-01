@@ -59,7 +59,7 @@ def check(executable, workers, n, hits, min_jump, seconds, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("solver", type=Path)
-    parser.add_argument("--workers", type=int, choices=range(1, 9), default=1)
+    parser.add_argument("--workers", type=int, choices=range(1, 15), default=1)
     args = parser.parse_args()
     executable = args.solver.resolve(strict=True)
     counts = {"SAT": 0, "UNSAT": 0}
