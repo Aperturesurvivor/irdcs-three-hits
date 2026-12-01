@@ -22,6 +22,8 @@ On Windows, the corresponding Visual Studio x64 build is `cl /O2 /EHsc /std:c++2
 
 The eight-worker entries use the [original solver revision](https://github.com/hrishikeshio/irdcs-three-hits/blob/d90321cdedb679f2cc43ce05135862b3e69f9e9d/bitset-search/bitset.cpp). The extended implementation accepts up to 14 workers, supports up to 256 stones and retains the original bit layout through 120. Use a positive time budget for a bounded run. A budget of zero explicitly runs the selected row until completion or cancellation.
 
+On the same 100-stone case with minimum jump two, eight physical cores took 2.59 seconds and fourteen took 1.62 seconds (medians of three runs). Each run visited 162,157,337 states using the same executable. All 96 small reference cases and the timeout check also passed with 14 workers.
+
 ## Prior results
 
 Myerson, Poon and Simpson posed the problem. Josiah Wilson's project reported a computational exclusion through length 107. Vadim Manannikov published a certificate-checked exclusion at 108. Our run at 108 independently reproduces that outcome. [Original question](https://mathoverflow.net/a/463030) · [Earlier search](https://github.com/Aperturesurvivor/irdcs-three-hits#current-computational-result) · [Manannikov’s certificates](https://doi.org/10.5281/zenodo.22946024)
