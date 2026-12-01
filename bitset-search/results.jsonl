@@ -8,3 +8,4 @@
 {"n":115,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":18469791088,"wall_time":287.603,"first_jump_pairs":[]}
 {"n":116,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":25959123810,"wall_time":401.967,"first_jump_pairs":[]}
 {"n":117,"min_hits":3,"min_jump":2,"workers":14,"status":"UNSAT","nodes":36997902682,"wall_time":392.677,"first_jump_pairs":[]}
+{"n":118,"min_hits":3,"min_jump":2,"workers":14,"status":"UNSAT","nodes":52470733828,"wall_time":548.036,"first_jump_pairs":[]}
