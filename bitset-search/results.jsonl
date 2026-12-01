@@ -1,0 +1,13 @@
+{"n":108,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":1804292998,"wall_time":27.0966,"first_jump_pairs":[]}
+{"n":109,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":2701980232,"wall_time":44.0338,"first_jump_pairs":[]}
+{"n":110,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":3507742547,"wall_time":53.2808,"first_jump_pairs":[]}
+{"n":111,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":5137005130,"wall_time":78.0468,"first_jump_pairs":[]}
+{"n":112,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":6928657567,"wall_time":122.128,"first_jump_pairs":[]}
+{"n":113,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":8941209416,"wall_time":136.609,"first_jump_pairs":[]}
+{"n":114,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":13719486343,"wall_time":228.579,"first_jump_pairs":[]}
+{"n":115,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":18469791088,"wall_time":287.603,"first_jump_pairs":[]}
+{"n":116,"min_hits":3,"min_jump":2,"workers":8,"status":"UNSAT","nodes":25959123810,"wall_time":401.967,"first_jump_pairs":[]}
+{"n":117,"min_hits":3,"min_jump":2,"workers":14,"status":"UNSAT","nodes":36997902682,"wall_time":392.677,"first_jump_pairs":[]}
+{"n":118,"min_hits":3,"min_jump":2,"workers":14,"status":"UNSAT","nodes":52470733828,"wall_time":548.036,"first_jump_pairs":[]}
+{"n":119,"min_hits":3,"min_jump":2,"workers":14,"status":"UNSAT","nodes":68371388632,"wall_time":693.498,"first_jump_pairs":[]}
+{"n":120,"min_hits":3,"min_jump":2,"workers":14,"status":"UNSAT","nodes":96783033711,"wall_time":1144.05,"first_jump_pairs":[]}
